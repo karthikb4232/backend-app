@@ -1,0 +1,32 @@
+DATABASE=login_crud
+DATABASE_HOST=localhost
+DATABASE_USER=root
+DATABASE_PASS=root123
+
+@app.post("/win_probability")
+def win_probability():
+    # Use Gemini Pro model
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=f"""
+        You are a legal AI expert.
+        Analyze the following case details and give only
+        a winning probability percentage number between 0 to 100.
+
+        Case:
+        {case_details}
+
+        Respond with only a number.
+        """
+    )
+
+    text = response.text.strip()
+
+    # Extract number safely
+    match = re.search(r'\d+', text)
+    probability = int(match.group()) if match else 50
+
+    return {
+        "success": True,
+        "probability": probability
+    }
